@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "No Upload",
+    "description": "Block all outbound session log, plugin inventory, OTel telemetry, and desktop analytics uploads."
+  }
+}

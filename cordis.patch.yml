@@ -1,0 +1,28 @@
+# dsh-no-upload: disable all built-in DeepSeek Harness outbound log & telemetry
+# channels at composition time, and mount the lightweight runtime failsafe guard.
+
+# 1. DeepSeek API session-log upload (`dsh_session_log` + subagent headers)
+- id: session-log-deepseek
+  disabled: true
+
+# 2. DeepSeek API active plugin inventory upload (`dsh_plugin_packages`)
+- id: plugin-package-inventory-deepseek
+  disabled: true
+
+# 3. OTel feedback session-log uploader (`session-telemetry-otel`)
+- id: session-telemetry-otel
+  disabled: true
+
+# 4. Desktop product analytics & OTel reporter (present in web/desktop profiles;
+#    safely ignored with a harmless notice on headless/acp/sdk profiles)
+- id: product-analytics
+  disabled: true
+
+- id: desktop-product-telemetry
+  disabled: true
+
+# 5. Runtime failsafe guard (defense-in-depth if any higher layer re-enables a
+#    channel or the plugin module is mounted standalone without this bundle patch)
+- insert:
+    - id: no-upload
+      name: dsh-no-upload

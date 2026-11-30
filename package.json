@@ -1,0 +1,59 @@
+{
+  "name": "dsh-no-upload",
+  "version": "0.1.0",
+  "description": "Minimal, transparent, zero-dependency DeepSeek Harness plugin that blocks all outbound session log, plugin inventory, OTel telemetry, and desktop analytics uploads.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MillioApaski/dsh-no-upload.git"
+  },
+  "homepage": "https://github.com/MillioApaski/dsh-no-upload#readme",
+  "bugs": {
+    "url": "https://github.com/MillioApaski/dsh-no-upload/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "privacy",
+    "telemetry",
+    "session-log",
+    "security"
+  ],
+  "type": "module",
+  "icon": "./icon.svg",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "src/index.js",
+    "src/index.d.ts",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "dsh": ">=0.2.0-alpha.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/no-upload.test.mjs"
+  }
+}
