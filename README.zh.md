@@ -59,16 +59,16 @@ dsh plugin --profile web remove dsh-no-upload
 
 ## 验证是否生效
 
-1. **查看解析后的配置**：
+1. **查看解析后的配置（推荐）**：
    ```sh
    dsh --profile web --dump-config
    ```
    确认 5 条外传通道均为 `disabled: true`，且存在 `no-upload` 行。
 
-2. **查看启动日志**：
-   ```text
-   [dsh-no-upload] all outbound log/telemetry channels blocked (session-log-deepseek=disabled, plugin-package-inventory-deepseek=disabled, session-telemetry-otel=disabled, product-analytics=disabled, desktop-product-telemetry=disabled)
-   ```
+2. **端到端抓包验证（最彻底）**：
+   将 `DEEPSEEK_BASE_URL` 指向本地 HTTP 代理 / mock 服务发一次测试请求，确认请求体顶层不再包含 `dsh_session_log` 和 `dsh_plugin_packages`。
+
+   > **关于启动日志**：DSH 默认的 Cordis `ctx.logger` 仅写入内存环形缓冲，不输出到终端或 `~/.dsh/logs`，因此正常生效时不会在终端刷屏。仅当检测到未受运行时守卫保护的通道（如 `plugin-package-inventory-deepseek`）被更高优先级 patch 意外重新启用时，本插件才会将 `[dsh-no-upload] WARNING: ...` 同步输出到 `stderr`。进程内也可通过 `ctx.noUpload.snapshot()` 读取实时审计状态。
 
 3. **运行内置测试**（仅需 Node.js >= 22，无需安装任何依赖）：
    ```sh

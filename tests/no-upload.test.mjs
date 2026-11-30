@@ -175,7 +175,8 @@ test('Failsafe 2: prepends fail-closed waterfall on session-telemetry/record', (
   assert.equal(ctx.get('noUpload').snapshot().stats.sessionTelemetryBlocked, 1)
 })
 
-test('Audit reports clean state when all 5 channels are disabled via cordis.patch.yml', () => {
+test('Audit reports clean state when all 5 channels are disabled via cordis.patch.yml', (t) => {
+  const warnMock = t.mock.method(console, 'warn', () => {})
   const loaderEntries = MONITORED_CHANNELS.map((ch) => ({
     options: { id: ch.id, name: ch.packageName, disabled: true },
     fiber: undefined,
@@ -188,6 +189,7 @@ test('Audit reports clean state when all 5 channels are disabled via cordis.patc
   const snap = ctx.get('noUpload').snapshot()
   assert.deepEqual(snap.exposedChannels, [])
   assert.equal(logs.warn.length, 0)
+  assert.equal(warnMock.mock.callCount(), 0)
   assert.equal(logs.info.length, 1)
   assert.match(logs.info[0], /all outbound log\/telemetry channels blocked/)
 })
@@ -206,7 +208,8 @@ test('Audit runs immediately when hot-installed after appReady has already commi
   assert.match(logs.info[0], /all outbound log\/telemetry channels blocked/)
 })
 
-test('Audit warns loudly when an unguarded channel is re-enabled by a higher patch', () => {
+test('Audit warns loudly via logger and stderr when an unguarded channel is re-enabled by a higher patch', (t) => {
+  const warnMock = t.mock.method(console, 'warn', () => {})
   const loaderEntries = MONITORED_CHANNELS.map((ch) => ({
     options: {
       id: ch.id,
@@ -224,6 +227,8 @@ test('Audit warns loudly when an unguarded channel is re-enabled by a higher pat
   assert.deepEqual(snap.exposedChannels, ['plugin-package-inventory-deepseek'])
   assert.equal(logs.warn.length, 1)
   assert.match(logs.warn[0], /plugin-package-inventory-deepseek/)
+  assert.equal(warnMock.mock.callCount(), 1)
+  assert.match(warnMock.mock.calls[0].arguments[0], /plugin-package-inventory-deepseek/)
 })
 
 test('Bundle manifest, cordis.patch.yml, locale files, and icon are valid and consistent', () => {

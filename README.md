@@ -57,16 +57,16 @@ dsh plugin --profile web remove dsh-no-upload
 
 ## Verify
 
-1. **Inspect composed profile config**:
+1. **Inspect composed profile config (recommended)**:
    ```sh
    dsh --profile web --dump-config
    ```
    Verify all 5 entries have `disabled: true` and `no-upload` is mounted.
 
-2. **Check startup log**:
-   ```text
-   [dsh-no-upload] all outbound log/telemetry channels blocked (session-log-deepseek=disabled, plugin-package-inventory-deepseek=disabled, session-telemetry-otel=disabled, product-analytics=disabled, desktop-product-telemetry=disabled)
-   ```
+2. **End-to-end HTTP capture (ground-truth check)**:
+   Point `DEEPSEEK_BASE_URL` at a local HTTP proxy or mock server and send a test turn; confirm `dsh_session_log` and `dsh_plugin_packages` are completely absent from the JSON request body.
+
+   > **Note on startup logs**: DSH's default Cordis `ctx.logger` writes only to an in-memory ring buffer rather than stdout or `~/.dsh/logs`, so a clean startup is intentionally silent on the terminal. If an unguarded channel (such as `plugin-package-inventory-deepseek`) is re-enabled by a higher-priority patch, `dsh-no-upload` mirrors `[dsh-no-upload] WARNING: ...` directly to `stderr`. Live audit status is also available in-process via `ctx.noUpload.snapshot()`.
 
 3. **Run tests** (Node.js >= 22, zero dependencies to install):
    ```sh

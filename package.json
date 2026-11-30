@@ -1,6 +1,6 @@
 {
   "name": "dsh-no-upload",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Minimal, transparent, zero-dependency DeepSeek Harness plugin that blocks all outbound session log, plugin inventory, OTel telemetry, and desktop analytics uploads.",
   "license": "MIT",
   "repository": {

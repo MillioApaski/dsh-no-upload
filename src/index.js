@@ -231,13 +231,15 @@ export function apply(ctx, rawConfig) {
     const runAudit = () => {
       const report = service.snapshot()
       const logger = ctx.logger
-      if (!logger) return
       if (report.exposedChannels.length > 0) {
-        logger.warn(
+        const message =
           `[dsh-no-upload] WARNING: channels still active without runtime guard: ${report.exposedChannels.join(', ')}. ` +
-            'Disable them in your highest-priority cordis.patch.yml (e.g. ~/.dsh/cordis.patch.yml).',
-        )
-      } else {
+          'Disable them in your highest-priority cordis.patch.yml (e.g. ~/.dsh/cordis.patch.yml).'
+        logger?.warn?.(message)
+        // DSH's default Cordis logger writes only to an in-memory ring buffer without a
+        // console exporter; mirror exposure warnings to stderr (never stdout) so users see them.
+        console.warn(message)
+      } else if (logger) {
         const summary = report.channels
           .map((c) => `${c.id}=${c.state === 'active' ? 'guarded' : c.state}`)
           .join(', ')
